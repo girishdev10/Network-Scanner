@@ -1,0 +1,20 @@
+# Runtime data: scan history, settings, audit log and Nmap XML results (private to you)
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# macOS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Local environment files
+.env

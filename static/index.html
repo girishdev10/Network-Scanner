@@ -1,0 +1,316 @@
+<!doctype html><html lang="en" data-theme="ocean"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NmapX · Network Scanning Platform</title>
+<style>
+:root,[data-theme=ocean]{--bg:#16263f;--p:#1f3556;--p2:#29436b;--l:#3d5a8a;--t:#eaf2ff;--m:#a6bbdd;--a:#38f0c0;--b:#62b4ff;--w:#ffc266;--r:#ff7f93;--code:#0d1b30;--cf:#c6f8e6;--side:#122038;--on:#04231c}
+[data-theme=light]{--bg:#e9f0fa;--p:#fff;--p2:#f0f5fc;--l:#c5d3e8;--t:#14223c;--m:#586a8c;--a:#0a9c78;--b:#1d6fd6;--w:#a85f00;--r:#d0304a;--code:#12233e;--cf:#c9f8e8;--side:#fff;--on:#fff}
+[data-theme=midnight]{--bg:#060a12;--p:#0d1525;--p2:#111d33;--l:#1b2a46;--t:#d5e1f5;--m:#7d8fb0;--a:#19e3b1;--b:#4da3ff;--w:#ffb347;--r:#ff5d73;--code:#000;--cf:#c8f7e6;--side:#0d1525;--on:#031018}
+*{box-sizing:border-box}
+body{margin:0;color:var(--t);font:14px/1.5 Inter,system-ui,sans-serif;display:flex;min-height:100vh;background:radial-gradient(1100px 600px at 8% -10%,color-mix(in srgb,var(--b) 24%,transparent),transparent),radial-gradient(900px 500px at 100% 0,color-mix(in srgb,var(--a) 15%,transparent),transparent),var(--bg);background-attachment:fixed}
+aside{width:240px;background:var(--side);border-right:1px solid var(--l);position:sticky;top:0;height:100vh;overflow:auto;padding:14px 10px;flex:none;transition:.25s}
+.logo{font-weight:800;font-size:20px;padding:4px 10px 14px}.logo b{color:var(--a)}
+nav a{display:flex;gap:10px;align-items:center;padding:9px 12px;margin:2px 0;border-radius:10px;color:var(--m);cursor:pointer;transition:.2s}
+nav a:hover{background:var(--p2);color:var(--t);transform:translateX(4px)}
+nav a.on{background:linear-gradient(90deg,var(--a),var(--b));color:var(--on);font-weight:700;box-shadow:0 4px 18px color-mix(in srgb,var(--a) 40%,transparent)}
+nav a.on:after{content:"◀";margin-left:auto;font-size:10px;animation:nudge 1s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(-4px)}}
+nav h6{margin:16px 12px 4px;color:var(--m);font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+main{flex:1;min-width:0;padding:20px 28px 60px}
+#top{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}#burger{display:none}
+.pill{padding:3px 10px;border-radius:99px;background:var(--p2);border:1px solid var(--l);font-size:12px;color:var(--m)}.pill.ok{color:var(--a)}.pill.bad{color:var(--r)}
+#view>*{animation:in .4s both}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.head{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.hic{font-size:28px;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 8px 24px color-mix(in srgb,var(--a) 35%,transparent);animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-4px)}}
+.crumb{color:var(--m);font-size:12px}.crumb i{opacity:.6;font-style:normal}.here{color:var(--a);font-weight:700;margin-left:8px;animation:blink 1.8s infinite}@keyframes blink{50%{opacity:.35}}
+h1{margin:0;font-size:25px}h2{margin:24px 0 8px;font-size:17px}.sub{color:var(--m);margin:6px 0 14px;max-width:920px}
+.card{background:var(--p);border:1px solid var(--l);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px #0002}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.mod{cursor:pointer;transition:.25s}.mod:hover{transform:translateY(-5px) scale(1.01);border-color:var(--a);box-shadow:0 10px 30px color-mix(in srgb,var(--a) 25%,transparent)}.mod .ic{font-size:26px}
+input,select,textarea{width:100%;background:var(--p2);color:var(--t);border:1px solid var(--l);border-radius:9px;padding:9px 11px;font:inherit;outline:0}
+input:focus,select:focus{border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 25%,transparent)}
+label{display:block;color:var(--m);font-size:12px;margin:10px 0 4px}code,pre,.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.step{display:flex;gap:10px;align-items:center;font-weight:700;margin:14px 0 8px;font-size:15px}.step:first-child{margin-top:0}
+.step b{width:26px;height:26px;border-radius:50%;background:var(--a);color:var(--on);display:grid;place-items:center;font-size:13px}
+#tg,#qt{font-size:16px;padding:13px;border:2px solid var(--a);animation:glow 2.6s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--a) 22%,transparent)}}
+.btn,.btn2{border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;margin:10px 8px 0 0;transition:.2s;position:relative;overflow:hidden}
+.btn{background:linear-gradient(135deg,var(--a),var(--b));color:var(--on)}.btn:hover{filter:brightness(1.1);transform:translateY(-2px);box-shadow:0 8px 20px color-mix(in srgb,var(--a) 35%,transparent)}.btn:active{transform:scale(.97)}
+.btn2{background:var(--p2);color:var(--t);border:1px solid var(--l)}.btn2:hover{border-color:var(--a);color:var(--a);transform:translateY(-1px)}.sm{padding:4px 10px;margin:2px 4px 2px 0;font-size:12px;border-radius:8px}
+.flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;margin:8px 0}
+.fl{display:flex;gap:8px;align-items:flex-start;padding:9px;border:1px solid var(--l);border-radius:10px;background:var(--p2);transition:.2s;cursor:pointer;margin:0;color:var(--t)}.fl:hover{border-color:var(--b);transform:translateY(-1px)}
+.fl:has(input:checked){border-color:var(--a);background:color-mix(in srgb,var(--a) 14%,var(--p2))}
+.fl input[type=checkbox]{width:auto;margin-top:4px}.fl code{color:var(--a);font-weight:700}.fl small{display:block;color:var(--m)}.fl .arg{margin-top:4px;padding:3px 8px}
+.pro .fl small{display:none}
+.cmd{margin-top:12px;padding:11px 13px;background:var(--code);border:1px solid var(--l);border-radius:10px;color:var(--cf);font-family:ui-monospace,monospace;word-break:break-all}
+.tm{display:flex;gap:6px;flex-wrap:wrap}.tm button{flex:1;min-width:92px;padding:9px;border:1px solid var(--l);background:var(--p2);color:var(--t);border-radius:10px;cursor:pointer;transition:.2s}
+.tm button:hover{transform:translateY(-2px)}.tm button.on{background:var(--c);color:#04201a;font-weight:700;transform:scale(1.05);box-shadow:0 6px 16px #0004}.tinfo{color:var(--m);font-size:12px;margin-top:6px}
+.warn{border-left:4px solid var(--w);background:color-mix(in srgb,var(--w) 14%,var(--p));padding:10px 12px;border-radius:8px;color:var(--t);margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--l)}th{color:var(--m);font-weight:600;position:sticky;top:0;background:var(--p)}
+tbody tr{animation:in .4s both;animation-delay:calc(var(--i,0)*35ms)}tr:hover td{background:var(--p2)}.tw{overflow:auto;max-height:440px}
+.st{padding:1px 9px;border-radius:99px;font-size:11px;font-weight:700;display:inline-block}
+.running{background:color-mix(in srgb,var(--b) 25%,transparent);color:var(--b)}.done,.open,.up{background:color-mix(in srgb,var(--a) 22%,transparent);color:var(--a)}
+.error,.closed,.down{background:color-mix(in srgb,var(--r) 22%,transparent);color:var(--r)}.stopped,.filtered,.unfiltered{background:color-mix(in srgb,var(--w) 24%,transparent);color:var(--w)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--a);margin-right:8px;animation:ping 1.6s infinite}@keyframes ping{0%{box-shadow:0 0 0 0 var(--a)}100%{box-shadow:0 0 0 9px transparent}}
+.sc{display:flex;gap:12px;align-items:center}.sc .meta{flex:1;min-width:0}.tail{color:var(--m);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.radar{width:44px;height:44px;border-radius:50%;flex:none;border:2px solid var(--a);background:conic-gradient(from 0deg,transparent 60%,color-mix(in srgb,var(--a) 70%,transparent));animation:spin 1.3s linear infinite;box-shadow:0 0 16px color-mix(in srgb,var(--a) 50%,transparent)}
+.radar.off{animation:none;background:var(--p2);box-shadow:none;border-color:var(--l)}@keyframes spin{to{transform:rotate(360deg)}}
+.bar{height:4px;background:linear-gradient(90deg,transparent,var(--a),var(--b),transparent);background-size:200%;animation:sh 1.1s linear infinite;border-radius:4px;margin-top:6px}@keyframes sh{to{background-position:-200%}}
+pre.out{background:var(--code);color:var(--cf);padding:12px;border-radius:10px;max-height:380px;overflow:auto;white-space:pre-wrap;margin:8px 0 0;font-size:12.5px}.out .err{color:#ff9aa8}
+details.card summary{cursor:pointer;font-weight:600}details[open] summary{margin-bottom:8px}.chip{display:inline-block;margin:2px;padding:1px 8px;border-radius:99px;background:var(--p2);border:1px solid var(--l);font-size:12px;color:var(--m)}
+.banner{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;padding:14px 18px;border-radius:14px;font-size:16px;margin:12px 0;border:1px solid var(--l)}
+.banner.good{background:color-mix(in srgb,var(--a) 16%,var(--p));border-color:var(--a)}.banner.bad{background:color-mix(in srgb,var(--w) 16%,var(--p));border-color:var(--w)}
+.banner .big{font-size:36px;font-weight:800;color:var(--a);line-height:1}.banner small{color:var(--m)}
+.hero{background:linear-gradient(135deg,var(--p2),var(--p));position:relative;overflow:hidden}.hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--a) 9%,transparent) 0 1px,transparent 1px 40px),repeating-linear-gradient(0deg,color-mix(in srgb,var(--a) 9%,transparent) 0 1px,transparent 1px 40px);animation:pan 8s linear infinite}
+@keyframes pan{to{background-position:40px 40px}}.hero>*{position:relative}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}.stats div{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:10px;color:var(--m)}.stats b{font-size:24px;color:var(--a);display:block}
+#map{width:100%;height:540px;background:var(--p);border:1px solid var(--l);border-radius:14px;cursor:grab;touch-action:none}#map:active{cursor:grabbing}
+.flow{stroke-dasharray:6 6;animation:dash 1s linear infinite}@keyframes dash{to{stroke-dashoffset:-12}}.node{cursor:pointer}.node:hover circle{filter:drop-shadow(0 0 8px var(--a))}
+#tp{height:480px;overflow:auto;background:var(--code);border:1px solid var(--l);border-radius:12px;padding:10px;font-family:ui-monospace,monospace;font-size:13px;white-space:pre-wrap;color:var(--cf)}
+.tl{display:flex;gap:8px;margin-top:8px;align-items:center}.tl span{color:var(--a);animation:blink 1.2s infinite}.tl input{font-family:ui-monospace,monospace}
+.ask{margin:10px 0 4px;font-weight:700;color:var(--a)}
+#toast{position:fixed;right:18px;bottom:18px;background:var(--p);border:1px solid var(--a);padding:11px 16px;border-radius:12px;animation:slide .35s;z-index:9;box-shadow:0 8px 28px #0005}@keyframes slide{from{transform:translateX(120%)}}
+.empty{text-align:center;color:var(--m);padding:30px}
+@media(max-width:800px){aside{position:fixed;left:-260px;z-index:5;height:100%}aside.open{left:0}#burger{display:block}main{padding:14px}}
+h3{margin:14px 0 6px;font-size:14px}
+button.chip{cursor:pointer;color:var(--t);font:inherit;font-size:12px}button.chip:hover,button.chip.on{border-color:var(--a);color:var(--a)}
+.rc{margin-top:8px}.rc .tinfo{display:inline;margin-right:4px}.mem{color:var(--b)}.mem small{opacity:.75}
+</style></head><body>
+<datalist id="rip"></datalist>
+<aside id="side"><div class="logo">◉ Nmap<b>X</b></div><nav id="nav"></nav></aside>
+<main><div id="top"><button id="burger" class="btn2 sm" onclick="side.classList.toggle('open')">☰</button><span id="pn" class="pill">nmap…</span><span id="pr" class="pill"></span><span style="flex:1"></span>
+<select id="mode" style="width:auto" title="Beginner shows flag explanations; Professional hides them"><option value="beginner">Beginner</option><option value="pro">Professional</option></select>
+<button class="btn2 sm" id="th" style="margin:0" title="Change theme">🎨 Theme</button></div><div id="view"></div></main>
+<script>
+const TOKEN="__TOKEN__",$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(p,o={}){const r=await fetch("/api"+p,{method:o.method||"GET",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:o.body!==undefined?JSON.stringify(o.body):undefined});const t=await r.text();let j;try{j=JSON.parse(t)}catch{j=t}if(!r.ok)throw new Error(j.detail||j);return j}
+const DEF={timing:"T3",theme:"ocean",mode:"beginner",fast:true};let MEM=null;
+const S={scans:{},cfg:{...DEF},status:{},view:"dashboard",cmp:[],term:{cur:null,h:[],i:0},presets:[],show:null,last:{},mods:{}};
+const toast=m=>{$("#toast")?.remove();const d=document.createElement("div");d.id="toast";d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),3800)};
+const TIMES=[["T0","Paranoid","#7aa2ff","~5 min between probes. Slowest, lowest load, hours-days per host."],["T1","Sneaky","#5cc8ff","~15 s between probes. Very slow, very light network load."],["T2","Polite","#38f0c0","~0.4 s between probes; uses less bandwidth. Slow but gentle."],["T3","Normal","#9be15d","Nmap default. Balanced speed and reliability."],["T4","Aggressive","#ffc266","Fast; assumes a quick, reliable network. Higher load, easier to notice."],["T5","Insane","#ff7f93","Fastest; may miss ports and overwhelm links. Noisy. Fast LANs only."]];
+const F=(f,d,arg,k)=>({f,d,arg,k});
+const MODS={
+discovery:{t:"Host Discovery",ic:"📡",d:"Find live hosts, MACs, vendors and hops",info:"Different probes reach different hosts: ARP (-PR) only works on the local segment and is the most reliable there; ICMP echo/timestamp can be blocked by firewalls; TCP SYN/ACK pings succeed if the chosen port answers or a RST comes back; -Pn skips discovery and treats everything as up. So results often differ between methods.",
+ flags:[F("-sn","Ping scan: discovery only, no port scan (always on here)"),F("-Pn","Not usable here: it skips discovery. Use it on Port Scanning instead"),F("-PR","ARP discovery (local network only)"),F("-PE","ICMP echo request"),F("-PP","ICMP timestamp request"),F("-PS","TCP SYN ping on ports","80,443","att"),F("-PA","TCP ACK ping on ports","80","att"),F("-PO","IP protocol ping (1=ICMP, 2=IGMP…)","1","att"),F("--traceroute","Trace hops to each host"),F("-iL","Read targets from file","hosts.txt"),F("--exclude","Exclude hosts","192.168.1.5"),F("--exclude-file","Exclude hosts listed in file","skip.txt"),F("-n","Never resolve DNS (faster)")]},
+ports:{t:"Port Scanning",ic:"🔌",d:"TCP/UDP port states, services, reasons",ports:1,info:"SYN (-sS) sends SYN: SYN/ACK = open, RST = closed, nothing = filtered. Connect (-sT) completes the handshake and needs no privileges. UDP (-sU) is slow: no reply = open|filtered.",
+ flags:[F("-sS","TCP SYN 'half-open' scan (needs root)"),F("-sT","TCP connect scan (no root needed)"),F("-sU","UDP scan"),F("--reason","Show why a port got its state"),F("--open","Show open ports only"),F("-r","Scan ports in order, not randomized")]},
+tech:{t:"Scan Techniques",ic:"🧪",d:"NULL / FIN / Xmas / ACK / Idle",ports:1,info:"NULL sends no TCP flags, FIN sets FIN, Xmas sets FIN+PSH+URG. Per RFC 793 a closed port answers RST while an open port stays silent (open|filtered). Windows and many firewalls ignore this. ACK (-sA) maps filtering rules (RST = unfiltered). Idle (-sI) uses a zombie host's IP-ID: authorized labs only.",
+ flags:[F("-sN","TCP NULL scan (no flags)"),F("-sF","TCP FIN scan"),F("-sX","Xmas scan (FIN, PSH, URG)"),F("-sA","TCP ACK scan: filtered vs unfiltered"),F("-sI","Idle scan via zombie host (LAB ONLY)","zombie.lab.local"),F("--reason","Show reason for each state")],lab:1},
+service:{t:"Service Detection",ic:"🧬",d:"Versions, default scripts, aggressive mode",ports:1,info:"-sV probes open ports for product/version. -sC runs the default NSE script category. -A = -sV + -O + -sC + traceroute. Scripts interact with target services: only run them on systems you are authorized to test.",
+ flags:[F("-sV","Service/version detection"),F("-sC","Default NSE scripts"),F("-A","Aggressive: OS, version, scripts, traceroute"),F("--script","Run named NSE scripts (confirmation required)","http-title"),F("--reason","Show state reasons")]},
+os:{t:"OS Detection",ic:"🖥️",d:"Operating-system fingerprinting",info:"OS detection compares TCP/IP stack behaviour with a fingerprint database. It is an estimate: firewalls, virtualization and NAT can skew it. Needs at least one open and one closed port, and needs root.",
+ flags:[F("-O","OS detection"),F("-A","Aggressive scan (includes -O)"),F("-sV","Version detection helps accuracy")]},
+fw:{t:"Firewall Analysis",ic:"🛡️",d:"Compare techniques and read filtering",ports:1,compare:1,info:"open = answers; closed = RST; filtered = no answer / ICMP error (likely firewall); unfiltered = reachable but unknown (ACK scan); open|filtered and closed|filtered = ambiguous. Results never prove a specific firewall. Use only on systems you are authorized to assess.",
+ flags:[F("-sA","ACK scan"),F("-sS","SYN scan"),F("-sT","Connect scan"),F("-sU","UDP scan"),F("--reason","Why Nmap chose each state")]},
+adv:{t:"Advanced Scanning",ic:"⚗️",d:"Fragments, decoys, MAC spoofing (lab only)",ports:1,lab:1,info:"Packet fragmentation, decoys and MAC spoofing change how probes look on the wire. They are for learning and for testing your own IDS/firewall in a lab; they guarantee nothing and are logged to an audit table.",
+ flags:[F("-sS","TCP SYN scan"),F("-f","Fragment IP packets (8-byte)"),F("--mtu","Fragment size (multiple of 8)","16"),F("-D","Decoys, e.g. RND:5 or ip1,ip2,ME","RND:5"),F("--spoof-mac","MAC, vendor name or 0 (random)","Dell"),F("-n","Disable DNS resolution"),F("-R","Always resolve DNS"),F("-r","Sequential port order"),F("--reason","Show state reasons")]},
+timing:{t:"Timing & Performance",ic:"⏱️",d:"T0-T5 templates, scan delay",ports:1,info:"Timing templates trade speed for stealth and reliability. --scan-delay adds a pause between probes. Slow scans cause less network load and fewer alerts but take far longer.",flags:[F("-sS","TCP SYN scan"),F("-F","Fast: top 100 ports")]}};
+const NAV=[["dashboard","Dashboard","▦"],["h","Scanning"],...Object.entries(MODS).map(([k,m])=>[k,m.t,m.ic]),["h","Workspace"],["results","Scan Results","📊"],["map","Network Map","🗺️"],["scripts","Script Browser","📜"],["builder","Command Builder","🧰"],["terminal","Terminal","⌨️"],["active","Active Scans","⚡"],["history","Scan History","🕘"],["reports","Reports","📄"],["settings","Settings","⚙️"]];
+$("#nav").innerHTML=NAV.map(n=>n[0]==="h"?`<h6>${n[1]}</h6>`:`<a data-v="${n[0]}">${n[2]} ${n[1]}</a>`).join("");
+$("#nav").onclick=e=>{const a=e.target.closest("a");if(a){if(location.hash.slice(1)===a.dataset.v)route();else location.hash=a.dataset.v;side.classList.remove("open")}};
+const SEC=v=>v==="dashboard"?"Overview":MODS[v]?"Scanning":"Workspace";
+const NAME=v=>(NAV.find(n=>n[0]===v)||[])[1]||v;
+const head=(ic,t,sub)=>`<div class="head"><div class="hic">${ic}</div><div><div class="crumb">${SEC(S.view)} <i>›</i> ${t} <span class="here">● You are here</span></div><h1>${t}</h1></div></div>${sub?`<p class="sub">${sub}</p>`:""}`;
+const dur=s=>{const t=Math.max(0,((s.ended||Date.now()/1000)-s.started))|0;return `${(t/60)|0}m ${t%60}s`};
+// ---------- scan cards ----------
+function card(s){const last=(s.out||[]).slice(-1)[0];return `<div class="card sc" data-id="${s.id}"><div class="radar ${s.status==="running"?"":"off"}"></div><div class="meta"><b>${esc(s.target)}</b> <span class="st ${s.status}">${s.status}</span> <span class="pill mono">#${s.id}</span> <span class="pill" data-st="${s.id}">${dur(s)}</span>
+<div class="mono tail">${esc(s.cmd)}</div><div class="tail lt">${esc(last?last[1]:"")}</div>${s.status==="running"?'<div class="bar"></div>':""}</div>
+<div><button class="btn2 sm" data-a="open">Open results</button>${s.status==="running"?'<button class="btn2 sm" data-a="stop">Stop</button>':'<button class="btn2 sm" data-a="del">Delete</button>'}</div></div>`}
+const listHtml=f=>Object.values(S.scans).filter(s=>s.kind==="scan"&&f(s)).sort((x,y)=>y.started-x.started).map(card).join("")||'<p class="sub">Nothing here yet.</p>';
+function openScan(id){S.show=id;if(MODS[S.view]||S.view==="results"){renderRes();$("#res")?.scrollIntoView({behavior:"smooth"})}else location.hash="results"}
+document.addEventListener("click",async e=>{
+ const rc=e.target.closest("[data-rip]");if(rc){const i=$("#tg")||$("#qt");if(i){i.value=rc.dataset.rip;S.target=i.value;upd();i.focus()}return}
+ const h=e.target.closest("[data-hact]");if(h){hostAct(h.dataset.ip,h.dataset.hact);return}
+ const b=e.target.closest("[data-a]");if(!b)return;const id=b.closest("[data-id]").dataset.id;try{
+ if(b.dataset.a==="open")openScan(id);if(b.dataset.a==="stop")await api(`/scans/${id}/stop`,{method:"POST"});
+ if(b.dataset.a==="del"){await api(`/scans/${id}`,{method:"DELETE"});delete S.scans[id];MEM=null;if(S.show===id)S.show=null;refresh()}}catch(x){toast(x.message)}});
+setInterval(()=>$$("[data-st]").forEach(e=>{const s=S.scans[e.dataset.st];if(s)e.textContent=dur(s)}),1000);
+function refresh(){fillRecent();const v=S.view;if($("#list")){const f=v==="active"?s=>s.status==="running":(v==="history"||v==="reports")?histFilter:MODS[v]?s=>S.mods[s.id]===v:()=>true;$("#list").innerHTML=listHtml(f)}
+ if($("#res"))renderRes();if(v==="fw"&&S.cmp.length&&$("#cmpout"))cmpTable();if(v==="dashboard")stats()}
+function connect(){const ws=new WebSocket(`ws://${location.host}/ws?token=${TOKEN}`);ws.onmessage=e=>{const m=JSON.parse(e.data);
+ if(m.t==="start")S.scans[m.id]={out:[],...m};const s=S.scans[m.id];if(!s)return;
+ if(m.t==="line"){s.out.push([m.s,m.l]);if(s.kind==="term"&&$("#tp"))tline(m.s,m.l);const o=$("#o_"+m.id);if(o){const sp=document.createElement("span");sp.className=m.s;sp.textContent=m.l+"\n";o.append(sp);o.scrollTop=o.scrollHeight}const t=$(`[data-id="${m.id}"] .lt`);if(t)t.textContent=m.l;return}
+ if(m.t==="end"){Object.assign(s,m);MEM=null;if(s.kind==="scan"&&S.view==="map")mapView();if(s.kind==="term"){if($("#tp"))tline("out",`[exit ${m.exit_code} · ${m.status}]`);S.term.cur=null;return}}
+ if(s.kind==="scan")refresh()};ws.onclose=()=>setTimeout(connect,1500)}
+// ---------- recent targets, host memory, reset ----------
+// A host counts as online only if it really answered. -Pn marks every address "up" (reason user-set) without checking.
+function alive(h){if(h.status!=="up")return false;
+ if(h.reason&&h.reason!=="user-set")return true;
+ return !!(h.mac||(h.os&&h.os.length)||(h.hops&&h.hops.length)||h.ports.some(p=>["open","closed","unfiltered"].includes(p.state)))}
+const fastFl=fl=>S.cfg.fast!==false&&!/(^|\s)-[nR](\s|$)/.test(fl)?fl+" -n":fl;
+function recent(){const seen=[];Object.values(S.scans).filter(s=>s.kind==="scan").sort((a,b)=>b.started-a.started).forEach(s=>(s.target||"").split(" ").forEach(t=>{if(t&&t!=="(file)"&&!seen.includes(t))seen.push(t)}));return seen.slice(0,12)}
+function fillRecent(){const r=recent(),dl=$("#rip");if(dl)dl.innerHTML=r.map(t=>`<option value="${esc(t)}">`).join("");
+ $$("#rc").forEach(e=>e.innerHTML=r.length?`<span class="tinfo">Recent:</span> `+r.slice(0,8).map(t=>`<button class="chip" data-rip="${esc(t)}" title="Use this target">${esc(t)}</button>`).join(""):"")}
+async function wipeAll(){await api("/scans",{method:"DELETE"});S.scans={};S.show=null;S.mods={};S.last={};S.cmp=[];MEM=null;fillRecent()}
+// Everything we have ever learned about each IP, merged from all finished scans (newest wins). Rebuilt lazily after any change.
+function memIdx(){if(MEM)return MEM;MEM={};
+ Object.values(S.scans).filter(s=>s.kind==="scan"&&s.result&&s.status!=="running").sort((a,b)=>a.started-b.started).forEach(s=>(s.result.hosts||[]).forEach(h=>{
+  if(h.status==="down"&&h.ip&&MEM[h.ip])MEM[h.ip].down=true;if(!alive(h)||!h.ip)return;const m=MEM[h.ip]??={ip:h.ip,hostnames:[],mac:"",vendor:"",os:null,svc:{},ports:{},hops:[]};m.down=false;
+  if(h.hostnames.length)m.hostnames=h.hostnames;if(h.mac){m.mac=h.mac;m.vendor=h.vendor}
+  if(h.os.length)m.os={list:h.os,from:s.id,at:s.started};if(h.hops.length)m.hops=h.hops;
+  h.ports.forEach(p=>{const k=p.port+"/"+p.proto;if(p.state==="unfiltered"&&m.ports[k])return;m.ports[k]=p;
+   if(p.version)m.svc[k]={service:p.service,version:p.version,from:s.id,at:s.started}})}));return MEM}
+const M=ip=>memIdx()[ip],when=t=>new Date(t*1000).toLocaleString();
+const tag=(x,t)=>`<span class="mem" title="Remembered from scan #${x.from} · ${when(x.at)}">↺ ${t}</span>`;
+const R=(h,k)=>{const cur=k==="hostnames"?h.hostnames.join(", "):h[k];if(cur)return esc(cur);const m=M(h.ip),old=m&&(k==="hostnames"?m.hostnames.join(", "):m[k]);return old?`<span class="mem" title="Remembered from an earlier scan of this host">↺ ${esc(old)}</span>`:""};
+const ms=(ip,p)=>{if(!["open","unfiltered","open|filtered"].includes(p.state))return null;const x=M(ip)?.svc[p.port+"/"+p.proto];return x&&(!p.service||p.service===x.service)?x:null};
+const memv=(ip,p)=>{const x=ms(ip,p);return x?tag(x,esc(x.version)+" <small>(from earlier scan)</small>"):""};
+function osSec(up){const row=(ip,o,t)=>`<tr><td>${ip}</td><td>${esc(o.name)} ${t}</td><td>${o.acc}%</td><td>${esc(o.type)}</td></tr>`;
+ const rows=up.flatMap(h=>h.os.length?h.os.slice(0,3).map(o=>row(h.ip,o,"")):(M(h.ip)?.os?M(h.ip).os.list.slice(0,3).map(o=>row(h.ip,o,tag(M(h.ip).os,"remembered"))):[]));
+ return rows.length?`<h2>🖥️ OS detection <span class="pill">estimate, not exact</span></h2><div class="card tw"><table><thead><tr><th>Host</th><th>Best guess</th><th>Confidence</th><th>Type</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`:""}
+function pnNote(s,up,hs){if(!s.result||!/(^|\s)-Pn(\s|$)/.test(s.cmd||""))return"";const n=hs.length-up.length;
+ return `<div class="warn"><b>-Pn skips host discovery</b>, so Nmap assumes all ${hs.length} addresses are up. NmapX counts a host as online only if it actually answered: ${up.length} online${n?`, ${n} gave no response`:""}. Run Host Discovery (-sn) first to find live hosts.</div>`}
+function mbanner(up){const L=up.map(h=>[h,M(h.ip)]).filter(([h,m])=>m&&((!h.os.length&&m.os)||h.ports.some(p=>!p.version&&ms(h.ip,p))));if(!L.length)return"";
+ return `<div class="card"><b>🧠 Remembered from your earlier scans</b><div class="tinfo">Gaps in this scan are filled from older scans of the same IP and marked ↺. They may be outdated; re-scan to refresh.</div>${L.slice(0,6).map(([h,m])=>{const n=h.ports.filter(p=>!p.version&&ms(h.ip,p)).length;return `<div class="mono" style="margin-top:6px">${h.ip}: ${!h.os.length&&m.os?`OS ${esc(m.os.list[0].name)} (${m.os.list[0].acc}%) from <a href="#scan/${m.os.from}" style="color:var(--a)">scan #${m.os.from}</a>`:""}${n?`${!h.os.length&&m.os?" · ":""}${n} service version${n>1?"s":""}`:""}</div>`}).join("")}${L.length>6?`<div class="tinfo">…and ${L.length-6} more hosts</div>`:""}</div>`}
+// ---------- results (shown inside the module page, or on the Scan Results tab) ----------
+const ACT={ports:["Ports","ports",()=>`${S.status.root?"-sS":"-sT"} -F --reason`],service:["Services","service",()=>"-sV -F"],os:["OS","os",()=>"-O"],trace:["Traceroute","discovery",()=>"-sn --traceroute"],fw:["Firewall check","fw",()=>"-sA --reason -F"]};
+async function hostAct(ip,k){const a=ACT[k];const id=await run(a[2]()+" -"+S.cfg.timing,ip,{mod:a[1]});if(id){S.target=ip;if(location.hash.slice(1)===a[1])route();else location.hash=a[1]}}
+const acts=ip=>["ports","service","os"].map(k=>`<button class="btn2 sm" data-hact="${k}" data-ip="${ip}" title="${ACT[k][0]} scan on ${ip}">${ACT[k][0]}</button>`).join("");
+const ORD=k=>k==="discovery"?["hosts","hops","ports","os","scripts"]:k==="os"?["os","hosts","ports","hops","scripts"]:k==="service"?["ports","scripts","os","hosts","hops"]:MODS[k]?["ports","hosts","os","hops","scripts"]:["hosts","ports","os","hops","scripts"];
+function sections(up,down){return{
+ hosts:`<h2>🟢 Hosts up <span class="pill">${up.length}</span></h2><div class="card tw"><table><thead><tr><th>IP address</th><th>Hostname</th><th>MAC</th><th>Vendor</th><th>Open ports</th><th>Scan this host</th></tr></thead><tbody>${up.map((h,i)=>`<tr style="--i:${i}"><td class="mono"><span class="dot"></span>${h.ip}</td><td>${R(h,"hostnames")}</td><td class="mono">${R(h,"mac")}</td><td>${R(h,"vendor")}</td><td>${h.ports.filter(p=>p.state==="open").length}</td><td>${acts(h.ip)}</td></tr>`).join("")||'<tr><td colspan="6">No hosts responded.</td></tr>'}</tbody></table></div>`,
+ ports:`<h2>🔌 Ports</h2><div class="card tw"><table><thead><tr><th>Host</th><th>Port</th><th>Proto</th><th>State</th><th>Service</th><th>Version</th><th>Reason</th></tr></thead><tbody>${up.flatMap(h=>h.ports.map(p=>[h.ip,p])).map(([ip,p],i)=>`<tr style="--i:${Math.min(i,20)}"><td class="mono">${ip}</td><td>${p.port}</td><td>${p.proto}</td><td><span class="st ${p.state.split("|")[0]}">${p.state}</span></td><td>${esc(p.service||ms(ip,p)?.service||"")}</td><td>${p.version?esc(p.version):memv(ip,p)}</td><td>${esc(p.reason)}</td></tr>`).join("")||'<tr><td colspan="7">No ports reported. A discovery-only scan (-sn) does not scan ports; use the Port Scanning tab or the buttons in the Hosts table.</td></tr>'}</tbody></table></div>`,
+ os:osSec(up),
+ hops:up.some(h=>h.hops.length)?`<h2>🧭 Traceroute hops</h2><div class="card tw"><table><thead><tr><th>Host</th><th>TTL</th><th>Hop</th><th>RTT ms</th></tr></thead><tbody>${up.flatMap(h=>h.hops.map(p=>`<tr><td>${h.ip}</td><td>${p.ttl}</td><td class="mono">${p.ip} ${esc(p.host||"")}</td><td>${p.rtt}</td></tr>`)).join("")}</tbody></table></div>`:"",
+ scripts:up.some(h=>h.scripts.length)?`<h2>📜 Script output</h2>${up.flatMap(h=>h.scripts.map(c=>`<div class="card"><b>${h.ip} ${c.port?":"+c.port:""} · ${c.id}</b><pre class="out">${esc(c.out)}</pre></div>`)).join("")}`:""}}
+function resHtml(s){const r=s.result,hs=r?.hosts||[],up=hs.filter(alive),down=hs.filter(h=>!alive(h));
+ const nUp=up.length,nTot=r?.total??hs.length,nDown=Math.max(0,nTot-nUp),run_=s.status==="running";
+ const needRoot=s.status==="error"&&(s.out||[]).some(([,l])=>/root privileges|requires root|permission denied|operation not permitted/i.test(l));
+ let h=`<div class="card sc" data-id="${s.id}" style="border-color:var(--a)"><div class="radar ${run_?"":"off"}"></div><div class="meta"><b>Scan #${s.id}</b> <span class="st ${s.status}">${s.status}</span> <span class="pill" data-st="${s.id}">${dur(s)}</span><div class="mono tail" style="white-space:normal">${esc(s.cmd)}</div>${run_?'<div class="bar"></div>':""}</div>${run_?'<button class="btn2 sm" data-a="stop">■ Stop</button>':""}</div>`;
+ if(needRoot)h+=`<div class="warn"><b>This scan needs root.</b> Stop the server and restart it with <code>sudo python3 app.py 9000</code> (OS detection, SYN, UDP, ACK, NULL/FIN/Xmas and ARP scans need it).</div>`;
+ if(r){h+=`<div class="banner ${nUp?"good":"bad"}"><span class="big" data-count="${nUp}">0</span><span><b>${nUp===1?"host is":"hosts are"} up</b></span><small>of ${nTot} scanned · ${nDown} did not respond · ${esc(r.method||"")} scan</small></div>`;
+  h+=pnNote(s,up,hs)+mbanner(up);const sec=sections(up,down);h+=ORD(S.view).map(k=>sec[k]).join("");
+  if(down.length)h+=`<details class="card"><summary>Show ${down.length} hosts that did not respond (down)</summary>${down.slice(0,400).map(d=>`<span class="chip">${d.ip}</span>`).join("")}</details>`}
+ else if(!run_&&s.status!=="error")h+=`<div class="card empty">No structured results for this scan.</div>`;
+ h+=`<details class="card" ${run_||!r?"open":""}><summary>Raw Nmap output</summary><pre class="out" id="o_${s.id}">${(s.out||[]).map(([t,l])=>`<span class="${t}">${esc(l)}</span>`).join("\n")}</pre></details>`;
+ if(!run_&&r)h+=`<h2>Reports</h2>`+["json","xml","csv","txt"].map(f=>`<a class="btn2 sm" style="text-decoration:none;display:inline-block;padding:8px 14px" href="/api/scans/${s.id}/report?fmt=${f}&token=${TOKEN}" download>⬇ ${f.toUpperCase()}</a>`).join("")+`<span class="sub"> PDF: use Print → Save as PDF in your browser.</span>`;
+ return h}
+function countUp(e){const n=+e.dataset.count;let i=0;const st=Math.max(1,Math.ceil(n/25));const t=setInterval(()=>{i=Math.min(n,i+st);e.textContent=i;if(i>=n)clearInterval(t)},30);if(!n)e.textContent=0}
+function renderRes(){const el=$("#res");if(!el)return;const s=S.show&&S.scans[S.show];
+ el.innerHTML=s?resHtml(s):`<div class="card empty">📭 No results yet.<br>Enter a target in <b>Step 1</b> above and press <b>Run scan</b>. Results appear right here.</div>`;$$("[data-count]",el).forEach(countUp)}
+// ---------- module page ----------
+const flagRow=f=>`<label class="fl" title="${esc(f.d)}"><input type="checkbox" data-f="${f.f}"><span><code>${f.f}</code>${f.arg?` <input class="arg" data-fa="${f.f}" placeholder="${esc(f.arg)}" value="${esc(f.arg)}">`:""}<small>${esc(f.d)}</small></span></label>`;
+function modPage(k){const m=MODS[k];$("#view").innerHTML=`${head(m.ic,m.t,m.info)}<div class="card">
+<div class="step"><b>1</b>Enter the target to scan</div><input id="tg" list="rip" autocomplete="off" placeholder="e.g. 192.168.1.1   or   192.168.1.0/24   or   scanme.nmap.org" value="${esc(S.target||"")}"><div id="rc" class="rc"></div>
+<div class="step"><b>2</b>Choose scan options</div><div class="flags">${m.flags.map(flagRow).join("")}</div>
+${m.ports?`<label>Port selection</label><div style="display:flex;gap:8px"><select id="pm" style="width:240px"><option value="">Nmap default (top 1000)</option><option value="-F">-F Fast (top 100)</option><option value="-p-">-p- All TCP ports</option><option value="-p">-p Custom list/range</option><option value="--top-ports">--top-ports N</option></select><input id="pv" placeholder="22,80,443 or 1-1000 or 50"></div>`:""}
+<div class="step"><b>3</b>Pick speed (timing)</div><div class="tm">${TIMES.map(t=>`<button data-t="${t[0]}" style="--c:${t[2]}" class="${S.cfg.timing===t[0]?"on":""}">-${t[0]} ${t[1]}</button>`).join("")}</div><div class="tinfo" id="ti"></div>
+<label>--scan-delay (optional, e.g. 500ms, 10s)</label><input id="sd" placeholder="none">
+${m.lab?`<div class="warn">⚠ Fragmentation, decoy, MAC-spoof and idle options are for <b>authorized laboratory environments only</b>; use is written to an audit log.<label style="color:var(--t)"><input type="checkbox" id="ack" style="width:auto"> I own or am authorized to test the target network.</label></div>`:""}
+<label>Extra flags (optional)</label><input id="ex" placeholder="validated server-side">
+<div class="step"><b>4</b>Run</div><div class="cmd" id="cmd"></div>
+<button class="btn" id="run">▶ Run scan</button>${m.compare?'<button class="btn2" id="cmp">⇄ Compare SYN / ACK / Connect / UDP</button>':""}</div>
+${m.compare?'<div id="cmpout"></div>':""}<h2 style="margin-top:6px">📊 Results</h2><div id="res"></div><h2>Scans from this page</h2><div id="list"></div>`;
+ const v=$("#view");v.oninput=v.onchange=upd;v.onclick=e=>{const b=e.target.closest("[data-t]");if(b){S.cfg.timing=b.dataset.t;$$("[data-t]",v).forEach(x=>x.classList.toggle("on",x===b));upd()}};
+ $("#run").onclick=()=>run(flags(),$("#tg").value);if($("#cmp"))$("#cmp").onclick=compare;upd();refresh()}
+function flags(){let o=[];
+ if(S.view==="discovery"){const sn=$('[data-f="-sn"]'),pn=$('[data-f="-Pn"]');if(sn)sn.checked=true;   // this page only discovers; it must never port-scan
+  if(pn?.checked){pn.checked=false;toast("-Pn skips discovery, so it can't be used on Host Discovery. Use it on Port Scanning for hosts you already know are up.")}}$$("[data-f]").forEach(c=>{if(!c.checked)return;const f=c.dataset.f,a=$(`[data-fa="${f}"]`)?.value.trim();o.push(a?(MODS[S.view].flags.find(x=>x.f===f).k==="att"?f+a:f+" "+a):f)});
+ const pm=$("#pm")?.value,pv=$("#pv")?.value.trim();if(pm==="-F"||pm==="-p-")o.push(pm);else if(pm&&pv)o.push(pm+" "+pv);
+ o.push("-"+S.cfg.timing);const sd=$("#sd")?.value.trim();if(sd)o.push("--scan-delay "+sd);const ex=$("#ex")?.value.trim();if(ex)o.push(ex);return o.join(" ")}
+function upd(){const t=TIMES.find(x=>x[0]===S.cfg.timing);if($("#ti"))$("#ti").textContent=`${t[1]}: ${t[3]}`;if($("#tg"))S.target=$("#tg").value;if($("#cmd"))$("#cmd").textContent="nmap "+fastFl(flags())+" "+($("#tg").value||"<target>")}
+async function run(fl,target,o={}){try{if(!o.raw)fl=fastFl(fl);const c=/--script/.test(fl)?confirm("NSE scripts interact with target services. Run only on systems you are authorized to test. Continue?"):false;
+ const r=await api("/scans",{method:"POST",body:{flags:fl,target,ack:!!$("#ack")?.checked,confirm:c}});const mod=o.mod||(MODS[S.view]?S.view:null);
+ if(mod){S.mods[r.id]=mod;S.last[mod]=r.id}S.show=r.id;toast("Scan #"+r.id+" started · results appear in "+(mod?MODS[mod].t:"Scan Results"));if($("#res"))refresh();return r.id}catch(e){toast("✖ "+e.message)}}
+async function compare(){const base=flags().replace(/-s[SATU]\b/g,"").replace(/\s+/g," ");S.cmp=[];for(const t of ["-sA","-sS","-sT","-sU"]){const id=await run(t+" "+base,$("#tg").value);if(id)S.cmp.push([t,id])}}
+function cmpTable(){const rows={};S.cmp.forEach(([t,id])=>(S.scans[id]?.result?.hosts||[]).forEach(h=>h.ports.forEach(p=>{const k=h.ip+" "+p.port+"/"+p.proto;(rows[k]??={})[t]=p.state+(p.reason?` (${p.reason})`:"")})));
+ const ks=Object.keys(rows).sort();$("#cmpout").innerHTML=`<div class="card"><h2 style="margin-top:0">⇄ Technique comparison</h2><div class="tw"><table><thead><tr><th>Host port</th>${S.cmp.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${ks.map(k=>`<tr><td class="mono">${k}</td>${S.cmp.map(c=>{const v=rows[k][c[0]]||"-";return `<td><span class="st ${v.split(/[ |]/)[0]}">${esc(v)}</span></td>`}).join("")}</tr>`).join("")||'<tr><td>Waiting for results…</td></tr>'}</tbody></table></div><p class="sub">Differences between columns hint at filtering (e.g. SYN open but ACK filtered). They never prove a specific firewall.</p></div>`}
+// ---------- dashboard ----------
+function stats(){const a=Object.values(S.scans).filter(s=>s.kind==="scan"),hosts=new Set();a.forEach(s=>s.result?.hosts?.forEach(h=>alive(h)&&hosts.add(h.ip)));
+ $("#st").innerHTML=`<div><b data-count="${a.filter(s=>s.status==="running").length}">0</b>running</div><div><b data-count="${a.length}">0</b>total scans</div><div><b data-count="${hosts.size}">0</b>hosts found</div><div><b>${S.status.version?S.status.version.split(" ")[1]:"-"}</b>nmap</div><div><b>${S.status.root?"root":"user"}</b>privileges</div>`;$$("[data-count]",$("#st")).forEach(countUp)}
+function dash(){$("#view").innerHTML=`<div class="card hero">${head("◉","Command Center","Real Nmap scans on your own machine. Scan only networks you own or are authorized to test.")}
+<div class="step"><b>1</b>Type a target, then pick a quick scan</div><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="qt" list="rip" autocomplete="off" style="flex:1;min-width:220px" placeholder="192.168.1.0/24"><button class="btn" style="margin:0" data-q="-sn --traceroute|discovery">📡 Discover hosts</button><button class="btn2" style="margin:0" data-q="-F -sV|service">🧬 Services</button><button class="btn2" style="margin:0" data-q="-O -sV|os">🖥️ OS</button><button class="btn2" style="margin:0" data-q="-sT -p-|ports">🔌 All ports</button></div><div id="rc" class="rc"></div>${S.status.root?"":'<div class="warn">Running <b>without root</b>: host discovery falls back to slower TCP probes, and OS detection / SYN scans will not work. Restart with <code>sudo -E .venv/bin/python app.py</code> for much faster scans.</div>'}<div class="stats" id="st"></div></div>
+<h2>Modules</h2><div class="grid">${Object.entries(MODS).map(([k,m])=>`<div class="card mod" onclick="location.hash='${k}'"><div class="ic">${m.ic}</div><b>${m.t}</b><div class="sub" style="margin:0">${m.d}</div></div>`).join("")}<div class="card mod" onclick="location.hash='map'"><div class="ic">🗺️</div><b>Network Map</b><div class="sub" style="margin:0">Pan/zoom topology, tap a device to scan it</div></div><div class="card mod" onclick="location.hash='terminal'"><div class="ic">⌨️</div><b>Terminal</b><div class="sub" style="margin:0">Local diagnostics console</div></div></div>
+<h2>Live scans</h2><div id="list"></div>`;
+ $("#view").onclick=async e=>{const q=e.target.dataset.q;if(q){const[fl0,mod]=q.split("|");const fl=S.status.root?fl0.replace("-sT","-sS"):fl0;const id=await run(fl+" -"+S.cfg.timing,$("#qt").value,{mod});if(id){S.target=$("#qt").value;location.hash=mod}}};stats();refresh()}
+// ---------- results / history ----------
+function resultsPage(){$("#view").innerHTML=`${head("📊","Scan Results","Pick any scan to see its live output, hosts that are up, ports, OS, hops and downloadable reports.")}<div id="res"></div><h2>All scans</h2><div id="list"></div>`;if(!S.show){const a=Object.values(S.scans).filter(s=>s.kind==="scan").sort((x,y)=>y.started-x.started)[0];if(a)S.show=a.id}refresh()}
+const histFilter=s=>s.kind==="scan"&&s.status!=="running"&&(!$("#hq")||(s.target+s.cmd).toLowerCase().includes($("#hq").value.toLowerCase()))&&(!$("#hs")||!$("#hs").value||s.status===$("#hs").value);
+function history(t,ic){$("#view").innerHTML=`${head(ic,t)}<div style="display:flex;gap:8px"><input id="hq" placeholder="Search target or command"><select id="hs" style="width:160px"><option value="">All</option><option>done</option><option>error</option><option>stopped</option></select><button class="btn2 sm" id="hclr" style="margin:0;white-space:nowrap">🗑 Clear all</button></div><div id="list" style="margin-top:12px"></div>`;$("#view").oninput=()=>refresh();$("#hclr").onclick=async()=>{if(!confirm("Delete ALL scans and results? This cannot be undone."))return;try{await wipeAll();toast("All scans deleted");refresh()}catch(e){toast(e.message)}};refresh()}
+// ---------- terminal ----------
+function tline(t,l){const p=$("#tp"),d=document.createElement("div");d.style.color=t==="err"?"#ff9aa8":"";d.textContent=l;p.append(d);p.scrollTop=p.scrollHeight}
+function terminal(){$("#view").innerHTML=`${head("⌨️","Local Terminal","Runs on <b>your</b> machine. In the default mode only allow-listed diagnostics work (nmap, ifconfig, ip, ping, traceroute, netstat, lsof, arp, pwd, ls…). Start the server with <code>NMAPX_SHELL=1</code> under sudo for a full root shell.")}<div id="tp"></div><div class="tl"><span>❯</span><input id="ti2" autofocus placeholder="nmap -sn 192.168.1.0/24"><button class="btn2 sm" id="tstop">■ Stop</button></div>`;
+ tline("out","NmapX terminal ready · "+(S.status.os||"")+" · "+(S.status.root?"running as root":"unprivileged")+" · ↑/↓ history · Ctrl+C stop");const i=$("#ti2");
+ $("#tstop").onclick=()=>S.term.cur&&api(`/scans/${S.term.cur}/stop`,{method:"POST"}).catch(e=>toast(e.message));
+ i.onkeydown=async e=>{const T=S.term;if(e.key==="ArrowUp"){T.i=Math.max(0,T.i-1);i.value=T.h[T.i]||""}else if(e.key==="ArrowDown"){T.i=Math.min(T.h.length,T.i+1);i.value=T.h[T.i]||""}
+  else if(e.key==="c"&&e.ctrlKey&&T.cur)$("#tstop").click();else if(e.key==="Enter"&&i.value.trim()){const c=i.value.trim();i.value="";T.h.push(c);T.i=T.h.length;if(c==="clear"){$("#tp").innerHTML="";return}
+   tline("out","❯ "+c);try{T.cur=(await api("/term",{method:"POST",body:{cmd:c}})).id}catch(x){tline("err",x.message)}}}}
+// ---------- scripts ----------
+const CATS={safe:["low","Safe: not designed to crash services, flood the network or exploit anything. Good for routine checks."],default:["low","Default: the set that -sC runs. Quick, fairly safe first look at what a service exposes."],discovery:["low","Discovery: learns more about the target (DNS records, shares, directory entries, device details)."],version:["low","Version: helps -sV work out exactly which software and version is running."],
+auth:["med","Auth: checks authentication, such as anonymous logins, supported login methods or default credentials."],broadcast:["med","Broadcast: finds hosts by broadcasting on the local network instead of probing known IPs."],external:["med","External: sends data to third parties (Whois, online databases), so the target's address leaves your machine."],malware:["med","Malware: looks for signs of backdoors or infections on a host."],vuln:["med","Vuln: checks whether a service has a known vulnerability. Usually read-only, but it does poke the service."],
+brute:["high","Brute: tries many passwords against a service. Can lock accounts and is very noisy."],intrusive:["high","Intrusive: may use lots of resources, crash fragile services or trigger IDS alerts."],fuzzer:["high","Fuzzer: sends unexpected input to find bugs. Can crash services."],dos:["high","DoS: may crash or hang the target. Lab use only."],exploit:["high","Exploit: actively tries to exploit a weakness. Authorized testing only."]};
+const RISK={low:"Low impact",med:"Medium impact",high:"High impact"},RC={low:"done",med:"stopped",high:"error"},LV=["low","med","high"];
+const riskOf=c=>c.reduce((m,x)=>{const r=(CATS[x]||["low"])[0];return LV.indexOf(r)>LV.indexOf(m)?r:m},"low");
+const PRI=["exploit","dos","brute","fuzzer","intrusive","vuln","malware","external","broadcast","auth","discovery","version","safe","default"];
+const why=c=>{const k=PRI.find(x=>c.includes(x));return k?CATS[k][1]:"Custom script."};
+function scripts(){S.cat="";$("#view").innerHTML=`${head("📜","NSE Script Browser","Scripts extend a scan: they probe a service further, check for weaknesses or collect extra detail. They talk to the target, so run them only with authorization. Each script shows an impact level so you know what you are about to do.")}
+<details class="card"><summary>Why are scripts used? What do the categories mean?</summary>${Object.entries(CATS).map(([k,v])=>`<p style="margin:6px 0"><span class="st ${RC[v[0]]}">${k}</span> ${esc(v[1])}</p>`).join("")}</details>
+<input id="sq" placeholder="Search scripts, e.g. http, ssl, smb"><div id="cc" style="margin:8px 0"></div><div class="tinfo" id="sn"></div><div class="grid" id="sl" style="margin-top:8px"></div><div id="sd2"></div>`;
+ const chips=()=>$("#cc").innerHTML=["all",...Object.keys(CATS)].map(c=>`<button class="chip ${(S.cat||"all")===c?"on":""}" data-cat="${c}">${c}</button>`).join("");
+ const go=async()=>{try{const r=await api("/scripts?q="+encodeURIComponent($("#sq").value)+(S.cat?"&cat="+S.cat:""));$("#sn").textContent=r.length+" script"+(r.length===1?"":"s")+(r.length>=200?" (first 200 shown, narrow your search)":"");
+  $("#sl").innerHTML=r.map(s=>{const rk=riskOf(s.cats);return `<div class="card mod" data-s="${esc(s.name)}"><b class="mono">${esc(s.name)}</b> <span class="st ${RC[rk]}">${RISK[rk]}</span><div>${s.cats.map(c=>`<span class="pill">${esc(c)}</span>`).join(" ")}</div><div class="tinfo">${esc(why(s.cats))}</div></div>`}).join("")||"No match"}catch(e){$("#sl").innerHTML=`<div class="warn">${esc(e.message)}</div>`}};
+ $("#cc").onclick=e=>{const c=e.target.closest("[data-cat]");if(!c)return;S.cat=c.dataset.cat==="all"?"":c.dataset.cat;chips();go()};chips();$("#sq").oninput=go;go();
+ $("#sl").onclick=async e=>{const n=e.target.closest("[data-s]")?.dataset.s;if(!n)return;let d;try{d=await api("/scripts/"+n)}catch(x){return toast(x.message)}const cats=d.cats||[],rk=riskOf(cats);
+  $("#sd2").innerHTML=`<div class="card"><h2 style="margin-top:0">${esc(d.name)} <span class="st ${RC[rk]}">${RISK[rk]}</span></h2><div class="mono sub">${esc(d.path)}</div>
+<h3>What it does</h3><pre class="out">${esc(d.description)}</pre>
+<h3>Why you would use it</h3><ul>${cats.map(c=>`<li><b>${esc(c)}</b>: ${esc((CATS[c]||["","Custom category."])[1])}</li>`).join("")||"<li>No categories listed.</li>"}</ul>
+${rk==="high"?'<div class="warn"><b>High impact.</b> This can crash services, lock accounts or be treated as an attack. Run it only in a lab or on systems you are explicitly authorized to test.</div>':""}
+${(d.usage||[]).length?`<h3>Example usage (from the script's own docs)</h3><pre class="out">${esc(d.usage.join("\n"))}</pre>`:""}
+<h3>Run it from NmapX</h3><input id="rt" list="rip" autocomplete="off" placeholder="Target to run it against" value="${esc(S.target||"")}"><label>Ports (optional, e.g. 80,443)</label><input id="rp" placeholder="default ports"><button class="btn" id="rs">Run (asks confirmation)</button></div>`;
+  $("#sd2").scrollIntoView({behavior:"smooth"});fillRecent();
+  $("#rs").onclick=async()=>{if(rk==="high"&&!confirm(d.name+" is a HIGH impact script. Continue only if you are authorized to test this target."))return;const p=$("#rp").value.trim();const id=await run("-sV --script "+n+(p?" -p "+p:""),$("#rt").value,{mod:"service"});if(id)location.hash="service"}}}
+// ---------- builder ----------
+async function builder(){S.presets=(await api("/kv/presets"))||[];$("#view").innerHTML=`${head("🧰","Command Builder","Type or edit a command. Everything is validated against a strict allow-list; there is no shell.")}<div class="card"><div class="step"><b>1</b>Command (include the target)</div><input id="bc" class="mono" value="nmap -sS -sV -p 1-1000 192.168.1.1"><div class="cmd" id="bv">Press Validate to check the command.</div><button class="btn2" id="bval">✔ Validate</button><button class="btn" id="bex">▶ Execute</button><button class="btn2" id="bsv">💾 Save preset</button><label style="margin-top:14px"><input type="checkbox" id="ack" style="width:auto"> Authorized lab (needed for -f/-D/--mtu/--spoof-mac/-sI)</label></div><h2>Presets</h2><div id="pl"></div>`;
+ const val=async()=>{try{const r=await api("/validate",{method:"POST",body:{flags:$("#bc").value,target:"",ack:$("#ack").checked,confirm:true}});$("#bv").textContent="✔ valid → "+r.argv.join(" ");return true}catch(e){$("#bv").textContent="✖ "+e.message;return false}};
+ $("#bval").onclick=val;$("#bex").onclick=async()=>{if(await val()){const id=await run($("#bc").value.replace(/^nmap\s+/,""),"",{mod:null,raw:true});if(id){S.mods[id]=null;location.hash="results"}}};
+ const pl=()=>{$("#pl").innerHTML=S.presets.map((p,i)=>`<div class="card sc"><div class="meta"><b>${esc(p.name)}</b><div class="mono tail">${esc(p.cmd)}</div></div><button class="btn2 sm" data-p="use${i}">Load</button><button class="btn2 sm" data-p="dup${i}">Duplicate</button><button class="btn2 sm" data-p="del${i}">Delete</button></div>`).join("")||'<p class="sub">No presets saved.</p>'};pl();
+ $("#bsv").onclick=async()=>{const n=prompt("Preset name");if(n){S.presets.push({name:n,cmd:$("#bc").value});await api("/kv/presets",{method:"PUT",body:S.presets});pl()}};
+ $("#pl").onclick=async e=>{const a=e.target.dataset.p;if(!a)return;const i=+a.slice(3);if(a.startsWith("use"))$("#bc").value=S.presets[i].cmd;if(a.startsWith("dup"))S.presets.splice(i+1,0,{name:S.presets[i].name+" copy",cmd:S.presets[i].cmd});if(a.startsWith("del"))S.presets.splice(i,1);await api("/kv/presets",{method:"PUT",body:S.presets});pl()}}
+// ---------- settings ----------
+const THEMES=[["ocean","Ocean (default, soft blue)"],["light","Light"],["midnight","Midnight (very dark)"]];
+function settings(){$("#view").innerHTML=`${head("⚙️","Settings")}<div class="card"><label>Theme</label><select id="sth">${THEMES.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join("")}</select><label>Default timing</label><select id="stm">${TIMES.map(t=>`<option value="${t[0]}">-${t[0]} ${t[1]}</option>`).join("")}</select><label style="color:var(--t)"><input type="checkbox" id="sfast" style="width:auto"> Skip DNS lookups on scans (<code>-n</code>): much faster, especially on macOS. Hostnames are filled in from earlier scans when known.</label><button class="btn" id="ssv">Save</button><button class="btn2" id="srs">Restore defaults (settings only)</button><button class="btn2" id="sex">Export</button><button class="btn2" id="sim">Import</button></div>
+<div class="card"><h2 style="margin-top:0">Data &amp; reset</h2><p class="sub">Removes every scan, its results and the recent-target list in one step. Saved presets and the lab audit log are kept.</p><button class="btn2" id="sdel">🗑 Delete all scans</button><button class="btn2" id="sall">♻ Reset everything (settings + all scans)</button></div>
+<div class="card"><h2 style="margin-top:0">Environment</h2><pre class="out">${esc(JSON.stringify(S.status,null,2))}</pre><p class="sub">Install Nmap: <code>brew install nmap</code> (macOS), <code>sudo apt install nmap</code> (Linux), or nmap.org/download (Windows). For SYN/UDP/OS scans start the backend with <code>sudo python3 app.py</code>.</p></div>`;
+ $("#sth").value=S.cfg.theme;$("#stm").value=S.cfg.timing;$("#sfast").checked=S.cfg.fast!==false;const save=async()=>{await api("/kv/cfg",{method:"PUT",body:S.cfg});applyCfg()};
+ $("#ssv").onclick=async()=>{S.cfg.theme=$("#sth").value;S.cfg.timing=$("#stm").value;S.cfg.fast=$("#sfast").checked;await save();toast("Saved")};$("#srs").onclick=async()=>{S.cfg={...DEF};await save();settings()};
+ $("#sdel").onclick=async()=>{if(!confirm("Delete ALL scans, results and the recent-target list? This cannot be undone."))return;try{await wipeAll();toast("All scans deleted")}catch(e){toast(e.message)}};
+ $("#sall").onclick=async()=>{if(!confirm("Reset settings AND delete ALL scans? This cannot be undone."))return;try{await wipeAll();S.cfg={...DEF};await save();settings();toast("Everything reset")}catch(e){toast(e.message)}};
+ $("#sex").onclick=()=>{const a=document.createElement("a");a.href="data:application/json,"+encodeURIComponent(JSON.stringify({cfg:S.cfg,presets:S.presets}));a.download="nmapx-settings.json";a.click()};
+ $("#sim").onclick=()=>{const i=document.createElement("input");i.type="file";i.onchange=async()=>{try{const j=JSON.parse(await i.files[0].text());S.cfg={...S.cfg,...j.cfg};await save();if(j.presets)await api("/kv/presets",{method:"PUT",body:j.presets});toast("Imported");settings()}catch(e){toast("Invalid file")}};i.click()}}
+const applyCfg=()=>{if(!THEMES.some(t=>t[0]===S.cfg.theme))S.cfg.theme="ocean";document.documentElement.dataset.theme=S.cfg.theme;$("#mode").value=S.cfg.mode;document.body.classList.toggle("pro",S.cfg.mode==="pro")};
+$("#th").onclick=()=>{const k=THEMES.map(t=>t[0]);S.cfg.theme=k[(k.indexOf(S.cfg.theme)+1)%k.length];applyCfg();api("/kv/cfg",{method:"PUT",body:S.cfg});toast("Theme: "+S.cfg.theme)};
+$("#mode").onchange=e=>{S.cfg.mode=e.target.value;applyCfg();api("/kv/cfg",{method:"PUT",body:S.cfg})};
+// ---------- network map ----------
+function mapView(){const by={};Object.values(memIdx()).filter(m=>!m.down).forEach(m=>by[m.ip]={ip:m.ip,hostnames:m.hostnames,mac:m.mac,vendor:m.vendor,ports:Object.values(m.ports),hops:m.hops,os:m.os?m.os.list:[],status:"up"});const L=Object.values(by);
+ const sub=ip=>ip.includes(":")?ip:ip.split(".").slice(0,3).join(".")+".0/24",G={};L.forEach(h=>(G[sub(h.ip)]??=[]).push(h));const nets=Object.keys(G);
+ const gw=(L.find(h=>h.hops.length)?.hops[0]?.ip)||(nets[0]?nets[0].replace(".0/24",".1"):"gateway");
+ $("#view").innerHTML=`${head("🗺️","Network Map","Built from your scans and <b>updates automatically when a scan finishes</b>. Only hosts that really answered are shown, and a host a later scan finds down is removed. Drag to pan, scroll or use buttons to zoom. <b>Tap a device</b> to choose a port scan, service detection, OS detection and more. Run Host Discovery with <code>--traceroute</code> to reveal hops.")}
+ <div class="stats" style="margin-bottom:10px"><div><b>${L.length}</b>hosts up</div><div><b>${nets.length}</b>subnets</div><div><b>${L.reduce((a,h)=>a+h.ports.filter(p=>p.state==="open").length,0)}</b>open ports found</div></div>
+ <button class="btn2 sm" id="zi">＋ Zoom in</button><button class="btn2 sm" id="zo">－ Zoom out</button><button class="btn2 sm" id="zr">Reset view</button>
+ <svg id="map"><defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--l)" stroke-width=".5"/></pattern></defs><rect width="100%" height="100%" fill="url(#g)"/><g id="vp"></g></svg><div id="ni" class="card" style="margin-top:10px">👆 Tap a device on the map.</div>`;
+ const N=[{id:"gw",l:gw,x:0,y:0,r:22,c:"var(--a)",t:"Router / gateway "+gw,ip:gw,h:by[gw]}],E=[],hop={};
+ nets.forEach((n,i)=>{const ang=i/nets.length*6.283,R=nets.length>1?330:0,cx=Math.cos(ang)*R,cy=Math.sin(ang)*R;let hub="gw";
+  if(nets.length>1){hub="n"+i;N.push({id:hub,l:n,x:cx*.6,y:cy*.6,r:14,c:"var(--b)",t:"Subnet "+n,cidr:n});E.push(["gw",hub])}
+  const hs=G[n].filter(h=>h.ip!==gw);hs.forEach((h,j)=>{const a=ang+(j/hs.length)*6.283,rr=nets.length>1?150+hs.length*6:Math.min(300,130+hs.length*9),x=(nets.length>1?cx:0)+Math.cos(a)*rr,y=(nets.length>1?cy:0)+Math.sin(a)*rr;
+   N.push({id:h.ip,l:h.ip,x,y,r:10,c:h.ports.some(p=>p.state==="open")?"var(--w)":"var(--b)",t:"Device "+h.ip,ip:h.ip,h});let prev=hub;const H=N.find(z=>z.id===hub);
+   h.hops.filter(p=>p.ip&&p.ip!==h.ip&&p.ip!==gw&&!by[p.ip]).forEach((p,k,arr)=>{const f=(k+1)/(arr.length+1),id="hop"+p.ip;if(!hop[id]){hop[id]=1;N.push({id,l:p.ip,x:H.x*(1-f)+x*f,y:H.y*(1-f)+y*f,r:5,c:"var(--r)",t:"Hop "+p.ttl+" · "+p.ip+" · "+p.rtt+" ms",ip:p.ip})}E.push([prev,id]);prev=id});E.push([prev,h.ip])})});
+ const P=id=>N.find(n=>n.id===id);$("#vp").innerHTML=E.map(([a,b])=>`<line class="flow" x1="${P(a).x}" y1="${P(a).y}" x2="${P(b).x}" y2="${P(b).y}" stroke="var(--b)" stroke-opacity=".7"/>`).join("")+N.map(n=>`<g class="node" data-n="${n.id}" transform="translate(${n.x},${n.y})"><circle r="${n.r}" fill="${n.c}" fill-opacity=".3" stroke="${n.c}" stroke-width="2.5"><animate attributeName="r" values="${n.r};${n.r+3};${n.r}" dur="3s" repeatCount="indefinite"/></circle><text y="${n.r+15}" text-anchor="middle" font-size="12" style="fill:var(--t)">${esc(n.l)}</text></g>`).join("");
+ const svg=$("#map");const m0=S.mv||{tx:svg.clientWidth/2,ty:270,k:1};let tx=m0.tx,ty=m0.ty,k=m0.k,drag=null,moved=0;const ap=()=>{S.mv={tx,ty,k};$("#vp").setAttribute("transform",`translate(${tx},${ty}) scale(${k})`)};ap();
+ svg.onpointerdown=e=>{drag=[e.clientX-tx,e.clientY-ty];moved=0};svg.onpointermove=e=>{if(drag){moved++;tx=e.clientX-drag[0];ty=e.clientY-drag[1];ap()}};svg.onpointerup=()=>drag=null;
+ const zm=(f,x=svg.clientWidth/2,y=270)=>{tx=x-(x-tx)*f;ty=y-(y-ty)*f;k*=f;ap()};svg.onwheel=e=>{e.preventDefault();const r=svg.getBoundingClientRect();zm(e.deltaY<0?1.15:.87,e.clientX-r.left,e.clientY-r.top)};
+ $("#zi").onclick=()=>zm(1.3);$("#zo").onclick=()=>zm(.77);$("#zr").onclick=()=>{tx=svg.clientWidth/2;ty=270;k=1;ap()};
+ svg.onclick=e=>{if(moved>4)return;const g=e.target.closest("[data-n]");if(!g)return;const n=P(g.dataset.n);let h=`<b>${esc(n.t)}</b>`;
+  if(n.h)h+=`<div class="mono">${esc(n.h.hostnames.join(", "))} ${n.h.mac} ${esc(n.h.vendor)}</div>${n.h.os.length?`<div>🖥️ ${esc(n.h.os[0].name)}</div>`:""}<div>${n.h.ports.filter(p=>p.state==="open").map(p=>`<span class="pill">${p.port}/${p.proto} ${esc(p.service)}</span>`).join(" ")||"No open ports recorded yet"}</div>`;
+  if(n.ip)h+=`<div class="ask">What do you want to do with ${esc(n.ip)}?</div>${["ports","service","os","trace","fw"].map(a=>`<button class="btn2 sm" data-hact="${a}" data-ip="${n.ip}">${{ports:"🔌 Port scan",service:"🧬 Service detection",os:"🖥️ OS detection",trace:"🧭 Traceroute",fw:"🛡️ Firewall check"}[a]}</button>`).join("")}<div class="tinfo">The scan runs now and its results open in the matching tab.</div>`;
+  if(n.cidr)h+=`<div class="ask">Subnet ${esc(n.cidr)}</div><button class="btn2 sm" data-hact="trace" data-ip="${n.cidr}">📡 Re-discover this subnet</button>`;
+  $("#ni").innerHTML=h}}
+// ---------- router ----------
+function route(){let v=location.hash.slice(1)||"dashboard";if(v.startsWith("scan/")){S.show=v.slice(5);v="results"}S.view=v;
+ $$("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));if(MODS[v])S.show=S.last[v]||null;
+ if(v==="dashboard")dash();else if(MODS[v])modPage(v);else if(v==="results")resultsPage();else if(v==="active"){$("#view").innerHTML=head("⚡","Active Scans","Scans currently running. Open one to watch live output.")+"<div id=list></div>";refresh()}
+ else if(v==="history")history("Scan History","🕘");else if(v==="reports")history("Reports","📄");else if(v==="terminal")terminal();else if(v==="scripts")scripts();else if(v==="builder")builder();else if(v==="settings")settings();else if(v==="map")mapView();
+ window.scrollTo({top:0})}
+window.onhashchange=route;
+(async()=>{try{S.status=await api("/status");Object.assign(S.cfg,await api("/kv/cfg")||{});
+ $("#pn").textContent=S.status.nmap?S.status.version||"Nmap found":"Nmap NOT installed";$("#pn").classList.add(S.status.nmap?"ok":"bad");$("#pr").textContent=(S.status.os||"")+(S.status.root?" · root":" · user")}catch(e){toast(e.message)}
+ applyCfg();for(const s of await api("/scans").catch(()=>[]))S.scans[s.id]=s;connect();route()})();
+</script></body></html>
